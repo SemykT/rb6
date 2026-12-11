@@ -4,7 +4,7 @@ IMPORTANT: These values have not been verified against the actual game binary.
 The project deliberately keeps all build-specific values in this file.
 """
 GAME_BUILD = "RobRun 1.1.0.5"
-PROCESS_NAME = "RobRun.exe"
+PROCESS_NAME = "ROB RUN.exe"
 POINTER_SIZE = 4  # Original offsets/pointer reads are 32-bit; verify against target build.
 
 PLAYER_BASE = 0x00B2A4E8
