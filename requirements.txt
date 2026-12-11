@@ -1,0 +1,5 @@
+pymem==1.13.1
+opencv-python==4.9.0.80
+numpy==1.26.4
+pyinstaller==6.6.0
+pywin32==306
