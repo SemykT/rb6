@@ -1,113 +1,27 @@
 name: Build RobRun ESP
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-
       - name: Install dependencies
-        shell: pwsh
         run: |
           python -m pip install --upgrade pip
-
           python -m pip install -r requirements.txt
-
-          python -m pip install pyinstaller
-
-          if ($LASTEXITCODE -ne 0) {
-            throw "Dependencies installation failed!"
-          }
-
       - name: Build EXE
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
-
-          $pyinstallerArgs = @(
-            "--onefile"
-            "--noconsole"
-            "--clean"
-            "--name"
-            "RobRun-ESP"
-
-            "--paths"
-            "src"
-
-            "--add-data"
-            "src;src"
-
-            "--hidden-import"
-            "memory"
-
-            "--hidden-import"
-            "bypass"
-
-            "--hidden-import"
-            "esp"
-
-            "--hidden-import"
-            "menu"
-
-            "--hidden-import"
-            "offsets"
-
-            "--hidden-import"
-            "pymem"
-
-            "--hidden-import"
-            "cv2"
-
-            "--hidden-import"
-            "numpy"
-
-            "--hidden-import"
-            "win32api"
-
-            "--hidden-import"
-            "win32con"
-
-            "--hidden-import"
-            "win32process"
-
-            "--hidden-import"
-            "win32security"
-
-            "src/main.py"
-          )
-
-          Write-Host "Starting PyInstaller..."
-
-          pyinstaller @pyinstallerArgs
-
-          if ($LASTEXITCODE -ne 0) {
-            throw "PyInstaller build failed!"
-          }
-
-          if (!(Test-Path "dist/RobRun-ESP.exe")) {
-            throw "EXE file was not created!"
-          }
-
-          Write-Host "================================"
-          Write-Host "RobRun-ESP.exe BUILD SUCCESSFUL"
-          Write-Host "================================"
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name RobRun-ESP --paths src --collect-all PySide6 src/main.py
+          if (!(Test-Path 'dist/RobRun-ESP.exe')) { throw 'EXE was not created' }
+      - uses: actions/upload-artifact@v4
         with:
           name: RobRun-ESP-EXE
           path: dist/RobRun-ESP.exe
           if-no-files-found: error
-          retention-days: 7
